@@ -22,14 +22,15 @@ namespace Smart_Station_REST.Controllers
         // GET: api/<JourneysController>
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public IEnumerable<string> Get()
+        public ActionResult<IEnumerable<Journey>> Get()
         {
-            return new string[] { "value1", "value2" };
+            return Ok(_journeyRepository.GetAll());
         }
 
         // GET api/<JourneysController>/5
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public string Get(int id)
         {
             return "value";
@@ -62,8 +63,18 @@ namespace Smart_Station_REST.Controllers
         // DELETE api/<JourneysController>/5
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public void Delete(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult Delete(int id)
         {
+            try
+            {
+                _journeyRepository.Delete(id);
+                return Ok();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
     }
 }
