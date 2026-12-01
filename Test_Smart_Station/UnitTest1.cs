@@ -6,18 +6,17 @@ namespace Test_Smart_Station
     public class JourneyRepositoryTest
     {
         [Fact]
-
-        public void GetAll_Should_Return_All_Journeys()
+        public async Task GetAll_Should_Return_All_Journeys()
         {
             // Arrange
             var journeyRepository = new JourneyRepository();
-            var journey1 = new Journey { Id = 1, StartLocation = "Here", Destination = "There" };
-            var journey2 = new Journey { Id = 2, StartLocation = "There", Destination = "Here" };
-            journeyRepository.Add(journey1);
-            journeyRepository.Add(journey2);
+            var journey1 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 };
+            var journey2 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-02T08:30:00+01:00"), JourneyMinutes = 35, PrepMinutes = 10 };
+            await journeyRepository.AddAsync(journey1);
+            await journeyRepository.AddAsync(journey2);
 
             // Act
-            var allJourneys = journeyRepository.GetAll();
+            var allJourneys = await journeyRepository.GetAllAsync();
 
             // Assert
             Assert.Contains(journey1, allJourneys);
@@ -25,18 +24,69 @@ namespace Test_Smart_Station
         }
         
         [Fact]
-        public void AddJourney_Should_Add_Journey_To_Repository()
+        public async Task AddJourney_Should_Add_Journey_To_Repository()
         {
             // Arrange
             var journeyRepository = new JourneyRepository();
-            var journey = new Journey { Id = 1, StartLocation = "Here", Destination = "There" };
+            var journey = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 };
 
             // Act
-            journeyRepository.Add(journey);
+            var createdJourney = await journeyRepository.AddAsync(journey);
 
             // Assert
-            bool journeyExists = journeyRepository.GetAll().Contains(journey);
+            bool journeyExists = (await journeyRepository.GetAllAsync()).Contains(journey);
             Assert.True(journeyExists);
+            Assert.Equal(1, createdJourney.Id);
+        }
+
+        [Fact]
+        public async Task AddJourney_Should_Throw_When_Date_Already_Exists()
+        {
+            // Arrange
+            var journeyRepository = new JourneyRepository();
+            await journeyRepository.AddAsync(new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await journeyRepository.AddAsync(
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T12:00:00+01:00"), JourneyMinutes = 20, PrepMinutes = 5 }));
+        }
+
+        [Fact]
+        public async Task UpdateJourney_Should_Update_Existing_Journey()
+        {
+            // Arrange
+            var journeyRepository = new JourneyRepository();
+            var createdJourney = await journeyRepository.AddAsync(
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+
+            // Act
+            var updatedJourney = await journeyRepository.UpdateAsync(new Journey
+            {
+                Id = createdJourney.Id,
+                ArrivalTime = DateTimeOffset.Parse("2026-12-01T09:30:00+01:00"),
+                JourneyMinutes = 45,
+                PrepMinutes = 10
+            });
+
+            // Assert
+            Assert.Equal(45, updatedJourney.JourneyMinutes);
+            Assert.Equal(10, updatedJourney.PrepMinutes);
+            Assert.Equal(DateTimeOffset.Parse("2026-12-01T09:30:00+01:00"), updatedJourney.ArrivalTime);
+        }
+
+        [Fact]
+        public async Task DeleteJourney_Should_Remove_Existing_Journey()
+        {
+            // Arrange
+            var journeyRepository = new JourneyRepository();
+            var createdJourney = await journeyRepository.AddAsync(
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+
+            // Act
+            await journeyRepository.DeleteAsync(createdJourney.Id);
+
+            // Assert
+            Assert.Empty(await journeyRepository.GetAllAsync());
         }
     }
 }

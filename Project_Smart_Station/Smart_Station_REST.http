@@ -1,2 +1,18 @@
 @Smart_Station_REST_HostAddress = http://localhost:5143
 
+### Get all journeys
+GET {{Smart_Station_REST_HostAddress}}/api/journeys
+
+### Get journey by date
+GET {{Smart_Station_REST_HostAddress}}/api/journeys/by-date/2026-12-01
+
+### Create journey
+POST {{Smart_Station_REST_HostAddress}}/api/journeys
+Content-Type: application/json
+
+{
+  "arrivalTime": "2026-12-01T08:30:00+01:00",
+  "journeyMinutes": 30,
+  "prepMinutes": 15
+}
+
