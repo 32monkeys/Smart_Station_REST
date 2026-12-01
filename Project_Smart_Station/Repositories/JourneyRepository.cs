@@ -9,6 +9,14 @@ namespace Smart_Station_REST.Repositories
 
         public Task<Journey> AddAsync(Journey obj)
         {
+            if (_journeys.Any(j =>
+                j.ArrivalTime.EqualsExact(obj.ArrivalTime) &&
+                j.JourneyMinutes == obj.JourneyMinutes &&
+                j.PrepMinutes == obj.PrepMinutes))
+            {
+                throw new InvalidOperationException("This journey already exists.");
+            }
+
             if (_journeys.Any(j => j.ArrivalTime.Date == obj.ArrivalTime.Date))
             {
                 throw new InvalidOperationException("A journey already exists for this date.");

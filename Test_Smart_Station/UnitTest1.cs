@@ -52,6 +52,53 @@ namespace Test_Smart_Station
         }
 
         [Fact]
+        public async Task AddJourney_Should_Throw_When_All_Properties_Already_Exist()
+        {
+            // Arrange
+            var journeyRepository = new JourneyRepository();
+            await journeyRepository.AddAsync(new Journey
+            {
+                ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
+                JourneyMinutes = 30,
+                PrepMinutes = 15
+            });
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await journeyRepository.AddAsync(new Journey
+                {
+                    ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
+                    JourneyMinutes = 30,
+                    PrepMinutes = 15
+                }));
+        }
+
+        [Fact]
+        public async Task AddJourney_Should_Allow_Same_Alarm_Properties_On_Another_Date()
+        {
+            // Arrange
+            var journeyRepository = new JourneyRepository();
+            await journeyRepository.AddAsync(new Journey
+            {
+                ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
+                JourneyMinutes = 30,
+                PrepMinutes = 15
+            });
+
+            // Act
+            var journey = await journeyRepository.AddAsync(new Journey
+            {
+                ArrivalTime = DateTimeOffset.Parse("2026-12-02T08:30:00+01:00"),
+                JourneyMinutes = 30,
+                PrepMinutes = 15
+            });
+
+            // Assert
+            Assert.Equal(2, (await journeyRepository.GetAllAsync()).Count());
+            Assert.Equal(2, journey.Id);
+        }
+
+        [Fact]
         public async Task UpdateJourney_Should_Update_Existing_Journey()
         {
             // Arrange
