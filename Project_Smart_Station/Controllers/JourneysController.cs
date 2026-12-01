@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Smart_Station_REST.Models;
 using Smart_Station_REST.Repositories;
+using Smart_Station_REST.Services;
 using System.Globalization;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -13,10 +14,14 @@ namespace Smart_Station_REST.Controllers
     {
 
         private readonly IRepository<Journey> _journeyRepository;
+        private readonly IJourneyPlanner _journeyPlanner;
 
-        public JourneysController(IRepository<Journey> journeyRepository)
+        public JourneysController(
+            IRepository<Journey> journeyRepository,
+            IJourneyPlanner journeyPlanner)
         {
             _journeyRepository = journeyRepository;
+            _journeyPlanner = journeyPlanner;
         }
 
 
@@ -30,7 +35,7 @@ namespace Smart_Station_REST.Controllers
         }
 
         // GET api/<JourneysController>/5
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Journey>> Get(int id)
@@ -68,6 +73,16 @@ namespace Smart_Station_REST.Controllers
             return Ok(journey);
         }
 
+        // POST api/journeys/plan
+        [HttpPost("plan")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<JourneyPlan>> Plan(JourneyUpsertRequest value)
+        {
+            var plan = await _journeyPlanner.PlanAsync(value);
+            return Ok(plan);
+        }
+
         // POST api/<JourneysController>
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
@@ -93,7 +108,7 @@ namespace Smart_Station_REST.Controllers
         }
 
         // PUT api/<JourneysController>/5
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -123,7 +138,7 @@ namespace Smart_Station_REST.Controllers
         }
 
         // DELETE api/<JourneysController>/5
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Delete(int id)
