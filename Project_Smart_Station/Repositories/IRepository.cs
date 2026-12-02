@@ -2,10 +2,10 @@
 {
     public interface IRepository<T> where T : class
     {
-        IEnumerable<T> GetAll();
-        T GetById(int id);
-        T Add(T obj);
-        T Update(T obj);
-        T Delete(int id);
+        Task<IEnumerable<T>> GetAllAsync();
+        Task<T> GetByIdAsync(int id);
+        Task<T> AddAsync(T obj);
+        Task<T> UpdateAsync(T obj);
+        Task<T> DeleteAsync(int id);
     }
 }

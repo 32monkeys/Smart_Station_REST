@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Smart_Station_REST.Models;
 using Smart_Station_REST.Repositories;
+using System.Globalization;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -22,55 +23,22 @@ namespace Smart_Station_REST.Controllers
         // GET: api/<JourneysController>
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<Journey>> Get()
+        public async Task<ActionResult<IEnumerable<Journey>>> Get()
         {
-            return Ok(_journeyRepository.GetAll());
+            var journeys = await _journeyRepository.GetAllAsync();
+            return Ok(journeys);
         }
 
         // GET api/<JourneysController>/5
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public string Get(int id)
-        {
-            return "value";
-        }
-
-        // POST api/<JourneysController>
-        [HttpPost]
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        public ActionResult Post([FromBody] APIJourneyInput value)
+        public async Task<ActionResult<Journey>> Get(int id)
         {
             try
             {
-                Journey resultingJourney = new Journey() { Id = 0, StartLocation = value.StartLocation, Destination = value.Destination, PrepTime = value.PrepTime, ReplanningTime = value.ReplanningTime, ArrivalTime = ParseTime(value.ArrivalTime, value.Timezone) };
-                _journeyRepository.Add(resultingJourney);
-                return Created($"/api/journeys/{resultingJourney.Id}", value);
-            }
-            catch (Exception e)
-            {
-                return BadRequest(e.Message);
-            }
-        }
-
-        // PUT api/<JourneysController>/5
-        [HttpPut("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<JourneysController>/5
-        [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult Delete(int id)
-        {
-            try
-            {
-                _journeyRepository.Delete(id);
-                return Ok();
+                var journey = await _journeyRepository.GetByIdAsync(id);
+                return Ok(journey);
             }
             catch (KeyNotFoundException)
             {
@@ -78,18 +46,97 @@ namespace Smart_Station_REST.Controllers
             }
         }
 
-        private DateTimeOffset ParseTime(string input, int timeZone)
+        // GET api/<JourneysController>/by-date/2026-12-01
+        [HttpGet("by-date/{date}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Journey>> GetByDate(string date)
         {
-            string hoursString = input.Substring(0, 2);
-            string minutesString = input.Substring(3, 2);
-            int hours = Int32.Parse(hoursString);
-            int minutes = Int32.Parse(minutesString);
+            if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+            {
+                return BadRequest("Date must use yyyy-MM-dd format.");
+            }
 
-            TimeSpan timeZoneDiff = TimeSpan.FromMinutes(timeZone);
+            var journeys = await _journeyRepository.GetAllAsync();
+            var journey = journeys.FirstOrDefault(j => DateOnly.FromDateTime(j.ArrivalTime.DateTime) == parsedDate);
+            if (journey == null)
+            {
+                return NotFound();
+            }
 
-            DateTimeOffset output = new(1970, 1, 1, hours, minutes, 0, timeZoneDiff);
+            return Ok(journey);
+        }
 
-            return output;
+        // POST api/<JourneysController>
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<Journey>> Post(JourneyUpsertRequest value)
+        {
+            try
+            {
+                var journey = new Journey
+                {
+                    ArrivalTime = value.ArrivalTime!.Value,
+                    JourneyMinutes = value.JourneyMinutes,
+                    PrepMinutes = value.PrepMinutes,
+                };
+                var createdJourney = await _journeyRepository.AddAsync(journey);
+                return CreatedAtAction(nameof(Get), new { id = createdJourney.Id }, createdJourney);
+            }
+            catch (InvalidOperationException e)
+            {
+                return Conflict(e.Message);
+            }
+        }
+
+        // PUT api/<JourneysController>/5
+        [HttpPut("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<Journey>> Put(int id, JourneyUpsertRequest value)
+        {
+            try
+            {
+                var updatedJourney = await _journeyRepository.UpdateAsync(new Journey
+                {
+                    Id = id,
+                    ArrivalTime = value.ArrivalTime!.Value,
+                    JourneyMinutes = value.JourneyMinutes,
+                    PrepMinutes = value.PrepMinutes,
+                });
+
+                return Ok(updatedJourney);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (InvalidOperationException e)
+            {
+                return Conflict(e.Message);
+            }
+        }
+
+        // DELETE api/<JourneysController>/5
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                await _journeyRepository.DeleteAsync(id);
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
     }
 }

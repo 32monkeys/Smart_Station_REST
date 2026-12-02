@@ -5,50 +5,71 @@ namespace Smart_Station_REST.Repositories
     public class JourneyRepository : IRepository<Journey>
     {
         private readonly List<Journey> _journeys = new List<Journey>();
+        private int _nextId = 1;
 
-        public Journey Add(Journey obj)
+        public Task<Journey> AddAsync(Journey obj)
         {
+            if (_journeys.Any(j =>
+                j.ArrivalTime.EqualsExact(obj.ArrivalTime) &&
+                j.JourneyMinutes == obj.JourneyMinutes &&
+                j.PrepMinutes == obj.PrepMinutes))
+            {
+                throw new InvalidOperationException("This journey already exists.");
+            }
+
+            if (_journeys.Any(j => j.ArrivalTime.Date == obj.ArrivalTime.Date))
+            {
+                throw new InvalidOperationException("A journey already exists for this date.");
+            }
+
+            obj.Id = _nextId++;
             _journeys.Add(obj);
-            return obj;
+            return Task.FromResult(obj);
         }
 
-        public Journey Delete(int id)
+        public Task<Journey> DeleteAsync(int id)
         {
-            Journey? journeyToDelete = _journeys.FirstOrDefault(j => j.Id == id);
-            if (journeyToDelete != null)
+            var journey = _journeys.FirstOrDefault(j => j.Id == id);
+            if (journey == null)
             {
-                _journeys.Remove(journeyToDelete);
-                return journeyToDelete;
+                throw new KeyNotFoundException($"Journey with id {id} not found");
             }
-            else
-            {
-                throw new KeyNotFoundException($"Journey with ID {id} not found.");
-            }
+
+            _journeys.Remove(journey);
+            return Task.FromResult(journey);
         }
 
-        public IEnumerable<Journey> GetAll()
+        public Task<IEnumerable<Journey>> GetAllAsync()
         {
-            return _journeys.ToList();
+            return Task.FromResult<IEnumerable<Journey>>(_journeys.ToList());
         }
 
-        public Journey GetById(int id)
+        public Task<Journey> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            var journey = _journeys.FirstOrDefault(j => j.Id == id);
+            if (journey == null)
+                throw new KeyNotFoundException($"Journey with id {id} not found");
+            return Task.FromResult(journey);
         }
 
-        public Journey Update(Journey obj)
+        public Task<Journey> UpdateAsync(Journey obj)
         {
-            Journey? updatedJourney = _journeys.FirstOrDefault(j => j.Id == obj.Id);
-            if (updatedJourney != null)
+            var existingJourney = _journeys.FirstOrDefault(j => j.Id == obj.Id);
+            if (existingJourney == null)
             {
-                updatedJourney.StartLocation = obj.StartLocation;
-                updatedJourney.Destination = obj.Destination;
-                return updatedJourney;
+                throw new KeyNotFoundException($"Journey with id {obj.Id} not found");
             }
-            else
+
+            if (_journeys.Any(j => j.Id != obj.Id && j.ArrivalTime.Date == obj.ArrivalTime.Date))
             {
-                throw new KeyNotFoundException($"Journey with ID {obj.Id} not found.");
+                throw new InvalidOperationException("A journey already exists for this date.");
             }
+
+            existingJourney.ArrivalTime = obj.ArrivalTime;
+            existingJourney.JourneyMinutes = obj.JourneyMinutes;
+            existingJourney.PrepMinutes = obj.PrepMinutes;
+
+            return Task.FromResult(existingJourney);
         }
     }
 }
