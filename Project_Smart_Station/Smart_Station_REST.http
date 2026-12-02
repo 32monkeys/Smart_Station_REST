@@ -1,4 +1,4 @@
-@Smart_Station_REST_HostAddress = http://localhost:5143
+@Smart_Station_REST_HostAddress = https://localhost:7209
 
 ### Get all journeys
 GET {{Smart_Station_REST_HostAddress}}/api/journeys
