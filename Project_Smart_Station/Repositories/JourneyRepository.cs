@@ -11,7 +11,7 @@ namespace Smart_Station_REST.Repositories
         {
             if (_journeys.Any(j =>
                 j.ArrivalTime.EqualsExact(obj.ArrivalTime) &&
-                j.JourneyMinutes == obj.JourneyMinutes &&
+                string.Equals(j.Destination, obj.Destination, StringComparison.OrdinalIgnoreCase) &&
                 j.PrepMinutes == obj.PrepMinutes))
             {
                 throw new InvalidOperationException("This journey already exists.");
@@ -66,7 +66,7 @@ namespace Smart_Station_REST.Repositories
             }
 
             existingJourney.ArrivalTime = obj.ArrivalTime;
-            existingJourney.JourneyMinutes = obj.JourneyMinutes;
+            existingJourney.Destination = obj.Destination;
             existingJourney.PrepMinutes = obj.PrepMinutes;
 
             return Task.FromResult(existingJourney);

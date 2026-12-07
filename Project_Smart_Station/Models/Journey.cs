@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public DateTimeOffset ArrivalTime { get; set; }
-        public int JourneyMinutes { get; set; }
+        public string Destination { get; set; } = string.Empty;
         public int PrepMinutes { get; set; }
 
         public Journey()
@@ -13,7 +13,7 @@
 
         public override string ToString()
         {
-            return $"Arrival: {ArrivalTime:O}, JourneyMinutes: {JourneyMinutes}, PrepMinutes: {PrepMinutes}";
+            return $"Arrival: {ArrivalTime:O}, Destination: {Destination}, PrepMinutes: {PrepMinutes}";
         }
     }
 }

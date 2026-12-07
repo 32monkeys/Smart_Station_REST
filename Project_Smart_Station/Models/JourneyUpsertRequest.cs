@@ -7,8 +7,8 @@ namespace Smart_Station_REST.Models
         [Required]
         public DateTimeOffset? ArrivalTime { get; set; }
 
-        [Range(0, int.MaxValue)]
-        public int JourneyMinutes { get; set; }
+        [Required(AllowEmptyStrings = false)]
+        public string Destination { get; set; } = string.Empty;
 
         [Range(0, int.MaxValue)]
         public int PrepMinutes { get; set; }

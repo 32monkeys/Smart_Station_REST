@@ -12,7 +12,7 @@ Content-Type: application/json
 
 {
   "arrivalTime": "2026-12-01T08:30:00+01:00",
-  "journeyMinutes": 30,
+  "destination": "København H",
   "prepMinutes": 15
 }
 

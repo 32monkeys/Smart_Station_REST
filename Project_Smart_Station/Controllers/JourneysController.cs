@@ -75,12 +75,17 @@ namespace Smart_Station_REST.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Journey>> Post(JourneyUpsertRequest value)
         {
+            if (string.IsNullOrWhiteSpace(value.Destination))
+            {
+                return BadRequest("Destination is required.");
+            }
+
             try
             {
                 var journey = new Journey
                 {
                     ArrivalTime = value.ArrivalTime!.Value,
-                    JourneyMinutes = value.JourneyMinutes,
+                    Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
                 };
                 var createdJourney = await _journeyRepository.AddAsync(journey);
@@ -100,13 +105,18 @@ namespace Smart_Station_REST.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Journey>> Put(int id, JourneyUpsertRequest value)
         {
+            if (string.IsNullOrWhiteSpace(value.Destination))
+            {
+                return BadRequest("Destination is required.");
+            }
+
             try
             {
                 var updatedJourney = await _journeyRepository.UpdateAsync(new Journey
                 {
                     Id = id,
                     ArrivalTime = value.ArrivalTime!.Value,
-                    JourneyMinutes = value.JourneyMinutes,
+                    Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
                 });
 

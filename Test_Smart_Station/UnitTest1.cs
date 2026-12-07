@@ -10,8 +10,8 @@ namespace Test_Smart_Station
         {
             // Arrange
             var journeyRepository = new JourneyRepository();
-            var journey1 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 };
-            var journey2 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-02T08:30:00+01:00"), JourneyMinutes = 35, PrepMinutes = 10 };
+            var journey1 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), Destination = "København H", PrepMinutes = 15 };
+            var journey2 = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-02T08:30:00+01:00"), Destination = "Nørreport", PrepMinutes = 10 };
             await journeyRepository.AddAsync(journey1);
             await journeyRepository.AddAsync(journey2);
 
@@ -28,7 +28,7 @@ namespace Test_Smart_Station
         {
             // Arrange
             var journeyRepository = new JourneyRepository();
-            var journey = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 };
+            var journey = new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), Destination = "København H", PrepMinutes = 15 };
 
             // Act
             var createdJourney = await journeyRepository.AddAsync(journey);
@@ -44,11 +44,11 @@ namespace Test_Smart_Station
         {
             // Arrange
             var journeyRepository = new JourneyRepository();
-            await journeyRepository.AddAsync(new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+            await journeyRepository.AddAsync(new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), Destination = "København H", PrepMinutes = 15 });
 
             // Act & Assert
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await journeyRepository.AddAsync(
-                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T12:00:00+01:00"), JourneyMinutes = 20, PrepMinutes = 5 }));
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T12:00:00+01:00"), Destination = "Nørreport", PrepMinutes = 5 }));
         }
 
         [Fact]
@@ -59,7 +59,7 @@ namespace Test_Smart_Station
             await journeyRepository.AddAsync(new Journey
             {
                 ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
-                JourneyMinutes = 30,
+                Destination = "København H",
                 PrepMinutes = 15
             });
 
@@ -68,7 +68,7 @@ namespace Test_Smart_Station
                 await journeyRepository.AddAsync(new Journey
                 {
                     ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
-                    JourneyMinutes = 30,
+                    Destination = "København H",
                     PrepMinutes = 15
                 }));
         }
@@ -81,7 +81,7 @@ namespace Test_Smart_Station
             await journeyRepository.AddAsync(new Journey
             {
                 ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"),
-                JourneyMinutes = 30,
+                Destination = "København H",
                 PrepMinutes = 15
             });
 
@@ -89,7 +89,7 @@ namespace Test_Smart_Station
             var journey = await journeyRepository.AddAsync(new Journey
             {
                 ArrivalTime = DateTimeOffset.Parse("2026-12-02T08:30:00+01:00"),
-                JourneyMinutes = 30,
+                Destination = "København H",
                 PrepMinutes = 15
             });
 
@@ -104,19 +104,19 @@ namespace Test_Smart_Station
             // Arrange
             var journeyRepository = new JourneyRepository();
             var createdJourney = await journeyRepository.AddAsync(
-                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), Destination = "København H", PrepMinutes = 15 });
 
             // Act
             var updatedJourney = await journeyRepository.UpdateAsync(new Journey
             {
                 Id = createdJourney.Id,
                 ArrivalTime = DateTimeOffset.Parse("2026-12-01T09:30:00+01:00"),
-                JourneyMinutes = 45,
+                Destination = "Lyngby St.",
                 PrepMinutes = 10
             });
 
             // Assert
-            Assert.Equal(45, updatedJourney.JourneyMinutes);
+            Assert.Equal("Lyngby St.", updatedJourney.Destination);
             Assert.Equal(10, updatedJourney.PrepMinutes);
             Assert.Equal(DateTimeOffset.Parse("2026-12-01T09:30:00+01:00"), updatedJourney.ArrivalTime);
         }
@@ -127,7 +127,7 @@ namespace Test_Smart_Station
             // Arrange
             var journeyRepository = new JourneyRepository();
             var createdJourney = await journeyRepository.AddAsync(
-                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), JourneyMinutes = 30, PrepMinutes = 15 });
+                new Journey { ArrivalTime = DateTimeOffset.Parse("2026-12-01T08:30:00+01:00"), Destination = "København H", PrepMinutes = 15 });
 
             // Act
             await journeyRepository.DeleteAsync(createdJourney.Id);
