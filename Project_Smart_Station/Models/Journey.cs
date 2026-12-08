@@ -4,8 +4,11 @@
     {
         public int Id { get; set; }
         public DateTimeOffset ArrivalTime { get; set; }
+        public string StartLocation { get; set; } = string.Empty;
         public string Destination { get; set; } = string.Empty;
         public int PrepMinutes { get; set; }
+        public int JourneyMinutes { get; set; }
+        public bool AlarmActive { get; set; } = false;
 
         public Journey()
         {

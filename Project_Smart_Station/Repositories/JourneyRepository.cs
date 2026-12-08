@@ -66,8 +66,11 @@ namespace Smart_Station_REST.Repositories
             }
 
             existingJourney.ArrivalTime = obj.ArrivalTime;
+            existingJourney.StartLocation = obj.StartLocation;
             existingJourney.Destination = obj.Destination;
             existingJourney.PrepMinutes = obj.PrepMinutes;
+            existingJourney.JourneyMinutes = obj.JourneyMinutes;
+            existingJourney.AlarmActive = obj.AlarmActive;
 
             return Task.FromResult(existingJourney);
         }
