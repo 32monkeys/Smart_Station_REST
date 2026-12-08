@@ -85,8 +85,11 @@ namespace Smart_Station_REST.Controllers
                 var journey = new Journey
                 {
                     ArrivalTime = value.ArrivalTime!.Value,
+                    StartLocation = value.StartLocation.Trim(),
                     Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
+                    JourneyMinutes = value.JourneyMinutes,
+                    AlarmActive = value.AlarmActive,
                 };
                 var createdJourney = await _journeyRepository.AddAsync(journey);
                 return CreatedAtAction(nameof(Get), new { id = createdJourney.Id }, createdJourney);
@@ -116,8 +119,11 @@ namespace Smart_Station_REST.Controllers
                 {
                     Id = id,
                     ArrivalTime = value.ArrivalTime!.Value,
+                    StartLocation = value.StartLocation.Trim(),
                     Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
+                    JourneyMinutes = value.JourneyMinutes,
+                    AlarmActive = value.AlarmActive,
                 });
 
                 return Ok(updatedJourney);
