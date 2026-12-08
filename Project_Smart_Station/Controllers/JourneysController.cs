@@ -73,7 +73,7 @@ namespace Smart_Station_REST.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<Journey>> Post(JourneyUpsertRequest value)
+        public async Task<ActionResult<Journey>> Post(JourneyApiInput value)
         {
             if (string.IsNullOrWhiteSpace(value.Destination))
             {
@@ -103,7 +103,7 @@ namespace Smart_Station_REST.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<Journey>> Put(int id, JourneyUpsertRequest value)
+        public async Task<ActionResult<Journey>> Put(int id, JourneyApiInput value)
         {
             if (string.IsNullOrWhiteSpace(value.Destination))
             {

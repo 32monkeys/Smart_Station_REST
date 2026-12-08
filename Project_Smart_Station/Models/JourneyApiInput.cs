@@ -2,7 +2,7 @@
 
 namespace Smart_Station_REST.Models
 {
-    public class JourneyUpsertRequest
+    public class JourneyApiInput
     {
         [Required]
         public DateTimeOffset? ArrivalTime { get; set; }
