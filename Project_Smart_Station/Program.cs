@@ -1,5 +1,6 @@
 using Smart_Station_REST.Models;
 using Smart_Station_REST.Repositories;
+using Smart_Station_REST.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,10 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IRepository<Journey>, JourneyRepository>();
+builder.Services.AddTransient<IConsumeRESTService<WeatherAPIResponse>, WeatherForecastService>();
+builder.Services.AddTransient<IConsumeRESTService<CoordsAPIResponse>, CityCoordinateService>();
+
+builder.Services.AddHttpClient();
 
 builder.Services.AddCors(options =>
 {
