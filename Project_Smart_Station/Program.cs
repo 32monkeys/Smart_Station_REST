@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Smart_Station_REST.Data;
 using Smart_Station_REST.Models;
 using Smart_Station_REST.Repositories;
 
@@ -8,7 +10,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddSingleton<IRepository<Journey>, JourneyRepository>();
+
+//builder.Services.AddSingleton<IRepository<Journey>, JourneyRepository>();
+builder.Services.AddScoped<IRepository<Journey>, JourneyDbRepo>();
+
+builder.Services.AddDbContext<SmartStationDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("SmartStationDbContext")
+    ?? throw new InvalidOperationException("Connection string 'SmartStationDbContext' not found.");
+    options.UseSqlServer(connectionString);
+}
+    );
+    
 
 builder.Services.AddCors(options =>
 {

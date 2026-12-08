@@ -91,6 +91,7 @@ namespace Smart_Station_REST.Controllers
                     JourneyMinutes = value.JourneyMinutes,
                     AlarmActive = value.AlarmActive,
                 };
+                Console.WriteLine(journey);
                 var createdJourney = await _journeyRepository.AddAsync(journey);
                 return CreatedAtAction(nameof(Get), new { id = createdJourney.Id }, createdJourney);
             }

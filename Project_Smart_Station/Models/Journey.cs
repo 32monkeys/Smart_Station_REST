@@ -16,7 +16,7 @@
 
         public override string ToString()
         {
-            return $"Arrival: {ArrivalTime:O}, Destination: {Destination}, PrepMinutes: {PrepMinutes}";
+            return $"Arrival: {ArrivalTime:O}, StartLocation: {StartLocation}, Destination: {Destination}, PrepMinutes: {PrepMinutes}, JourneyMinutes: {JourneyMinutes}, Alarm is {(AlarmActive ? "active" : "not active")}";
         }
     }
 }
