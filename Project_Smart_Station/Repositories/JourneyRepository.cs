@@ -39,9 +39,22 @@ namespace Smart_Station_REST.Repositories
             return Task.FromResult(journey);
         }
 
-        public Task<IEnumerable<Journey>> GetAllAsync()
+        public Task<IEnumerable<Journey>> GetAllAsync(DateTimeOffset? startDate = null, DateTimeOffset? endDate = null)
         {
-            return Task.FromResult<IEnumerable<Journey>>(_journeys.ToList());
+            if (startDate.HasValue && endDate.HasValue && startDate > endDate)
+            {
+                throw new ArgumentException("Start date cannot be later than end date.");
+            }
+            var journeys = _journeys.AsEnumerable();
+            if (startDate.HasValue)
+            {
+                journeys = journeys.Where(j => j.ArrivalTime >= startDate.Value);
+            }
+            if (endDate.HasValue)
+            {
+                journeys = journeys.Where(j => j.ArrivalTime <= endDate.Value);
+            }
+            return Task.FromResult<IEnumerable<Journey>>(journeys.ToList());
         }
 
         public Task<Journey> GetByIdAsync(int id)
@@ -66,8 +79,11 @@ namespace Smart_Station_REST.Repositories
             }
 
             existingJourney.ArrivalTime = obj.ArrivalTime;
+            existingJourney.StartLocation = obj.StartLocation;
             existingJourney.Destination = obj.Destination;
             existingJourney.PrepMinutes = obj.PrepMinutes;
+            existingJourney.JourneyMinutes = obj.JourneyMinutes;
+            existingJourney.AlarmActive = obj.AlarmActive;
 
             return Task.FromResult(existingJourney);
         }

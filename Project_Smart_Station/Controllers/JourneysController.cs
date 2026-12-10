@@ -23,10 +23,23 @@ namespace Smart_Station_REST.Controllers
         // GET: api/<JourneysController>
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<Journey>>> Get()
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<IEnumerable<Journey>>> Get([FromQuery] DateTimeOffset? startDate, [FromQuery] DateTimeOffset? endDate)
         {
-            var journeys = await _journeyRepository.GetAllAsync();
-            return Ok(journeys);
+            try
+            {
+                IEnumerable<Journey> result = await _journeyRepository.GetAllAsync(startDate: startDate, endDate: endDate);
+                if (result == null || result.Count() == 0)
+                {
+                    return NoContent();
+                }
+                return Ok(result);
+            }
+            catch (ArgumentException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
 
         // GET api/<JourneysController>/5
@@ -58,7 +71,7 @@ namespace Smart_Station_REST.Controllers
                 return BadRequest("Date must use yyyy-MM-dd format.");
             }
 
-            var journeys = await _journeyRepository.GetAllAsync();
+            var journeys = await _journeyRepository.GetAllAsync(null, null);
             var journey = journeys.FirstOrDefault(j => DateOnly.FromDateTime(j.ArrivalTime.DateTime) == parsedDate);
             if (journey == null)
             {
@@ -85,9 +98,14 @@ namespace Smart_Station_REST.Controllers
                 var journey = new Journey
                 {
                     ArrivalTime = value.ArrivalTime!.Value,
+                    StartLocation = value.StartLocation.Trim(),
                     Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
+                    JourneyMinutes = value.JourneyMinutes,
+                    AlarmActive = value.AlarmActive,
+                    AlarmTime = value.AlarmTime
                 };
+                Console.WriteLine(journey);
                 var createdJourney = await _journeyRepository.AddAsync(journey);
                 return CreatedAtAction(nameof(Get), new { id = createdJourney.Id }, createdJourney);
             }
@@ -116,8 +134,12 @@ namespace Smart_Station_REST.Controllers
                 {
                     Id = id,
                     ArrivalTime = value.ArrivalTime!.Value,
+                    StartLocation = value.StartLocation.Trim(),
                     Destination = value.Destination.Trim(),
                     PrepMinutes = value.PrepMinutes,
+                    JourneyMinutes = value.JourneyMinutes,
+                    AlarmActive = value.AlarmActive,
+                    AlarmTime = value.AlarmTime
                 });
 
                 return Ok(updatedJourney);

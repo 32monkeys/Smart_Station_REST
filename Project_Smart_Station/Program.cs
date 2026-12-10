@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Smart_Station_REST.Data;
 using Smart_Station_REST.Models;
 using Smart_Station_REST.Repositories;
 using Smart_Station_REST.Services;
@@ -14,6 +16,18 @@ builder.Services.AddTransient<IConsumeRESTService<WeatherAPIResponse>, WeatherFo
 builder.Services.AddTransient<IConsumeRESTService<CoordsAPIResponse>, CityCoordinateService>();
 
 builder.Services.AddHttpClient();
+
+//builder.Services.AddSingleton<IRepository<Journey>, JourneyRepository>();
+builder.Services.AddScoped<IRepository<Journey>, JourneyDbRepo>();
+
+builder.Services.AddDbContext<SmartStationDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("SmartStationDbContext")
+    ?? throw new InvalidOperationException("Connection string 'SmartStationDbContext' not found.");
+    options.UseSqlServer(connectionString);
+}
+    );
+    
 
 builder.Services.AddCors(options =>
 {
