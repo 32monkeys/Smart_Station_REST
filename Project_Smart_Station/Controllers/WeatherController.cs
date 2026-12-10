@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Smart_Station_REST.Services;
 using Smart_Station_REST.Models;
+using Smart_Station_REST.Services;
+using System.Globalization;
 
 namespace Smart_Station_REST.Controllers
 {
@@ -26,9 +27,8 @@ namespace Smart_Station_REST.Controllers
 
             CoordsAPIResponse coordResult = await _coordService.Get(coordQuery);
             CoordResult specificCoords = coordResult.Results.FirstOrDefault();
-
-            string weatherQuery = $"latitude={specificCoords.Latitude}&longitude={specificCoords.Longitude}&hourly=weather_code&timezone={specificCoords.Timezone}&past_days=3";
-
+                
+            string weatherQuery = $"latitude={specificCoords.Latitude.ToString(CultureInfo.InvariantCulture)}&longitude={specificCoords.Longitude.ToString(CultureInfo.InvariantCulture)}&hourly=weather_code&timezone={specificCoords.Timezone}&past_days=3";
             WeatherAPIResponse weatherResult = await _weatherService.Get(weatherQuery);
             weatherResult.CityName = city;
 
