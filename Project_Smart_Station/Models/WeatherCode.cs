@@ -1,5 +1,7 @@
 ﻿namespace Smart_Station_REST.Models
 {
+    //this makes no real difference since the WeatherCode is sent as an int and parsed with this same table in the frontend
+    //but i'm keeping it here for posterity
     public static class WeatherCode
     {
         public static Dictionary<int, string> weatherCodes = new()
