@@ -9,6 +9,7 @@
         public int PrepMinutes { get; set; }
         public int JourneyMinutes { get; set; }
         public bool AlarmActive { get; set; } = false;
+        public DateTimeOffset AlarmTime { get; set; }
 
         public Journey()
         {
@@ -16,7 +17,7 @@
 
         public override string ToString()
         {
-            return $"Arrival: {ArrivalTime:O}, StartLocation: {StartLocation}, Destination: {Destination}, PrepMinutes: {PrepMinutes}, JourneyMinutes: {JourneyMinutes}, Alarm is {(AlarmActive ? "active" : "not active")}";
+            return $"Arrival: {ArrivalTime:O}, StartLocation: {StartLocation}, Destination: {Destination}, PrepMinutes: {PrepMinutes}, JourneyMinutes: {JourneyMinutes}, Alarm is {(AlarmActive ? "active" : "not active")}, AlarmTime: {AlarmTime:O}";
         }
     }
 }

@@ -33,6 +33,9 @@ namespace Smart_Station_REST.Migrations
                     b.Property<bool>("AlarmActive")
                         .HasColumnType("bit");
 
+                    b.Property<DateTimeOffset>("AlarmTime")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset>("ArrivalTime")
                         .HasColumnType("datetimeoffset");
 
