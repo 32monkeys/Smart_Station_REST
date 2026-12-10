@@ -19,5 +19,7 @@ namespace Smart_Station_REST.Models
         [Range(0, int.MaxValue)]
         public int JourneyMinutes { get; set; }
         public bool AlarmActive { get; set; } = false;
+
+        public DateTimeOffset AlarmTime => ((DateTimeOffset)ArrivalTime).AddMinutes(-(PrepMinutes + JourneyMinutes));
     }
 }

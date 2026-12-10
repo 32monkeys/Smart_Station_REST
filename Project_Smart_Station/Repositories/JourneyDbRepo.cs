@@ -64,11 +64,11 @@ namespace Smart_Station_REST.Repositories
             }
             if (startDate.HasValue)
             {
-                journeys = journeys.Where(j => j.ArrivalTime >= startDate.Value);
+                journeys = journeys.Where(j => j.AlarmTime >= startDate.Value);
             }
             if (endDate.HasValue)
             {
-                journeys = journeys.Where(j => j.ArrivalTime <= endDate.Value);
+                journeys = journeys.Where(j => j.AlarmTime <= endDate.Value);
             }
             return Task.FromResult<IEnumerable<Journey>>(journeys.ToList());
         }
@@ -96,6 +96,7 @@ namespace Smart_Station_REST.Repositories
             existingJourney.PrepMinutes = obj.PrepMinutes;
             existingJourney.JourneyMinutes = obj.JourneyMinutes;
             existingJourney.AlarmActive = obj.AlarmActive;
+            existingJourney.AlarmTime = obj.AlarmTime;
             _context.SaveChanges();
             return Task.FromResult(existingJourney);
 

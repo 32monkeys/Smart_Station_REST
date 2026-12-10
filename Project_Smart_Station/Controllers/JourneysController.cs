@@ -103,6 +103,7 @@ namespace Smart_Station_REST.Controllers
                     PrepMinutes = value.PrepMinutes,
                     JourneyMinutes = value.JourneyMinutes,
                     AlarmActive = value.AlarmActive,
+                    AlarmTime = value.AlarmTime
                 };
                 Console.WriteLine(journey);
                 var createdJourney = await _journeyRepository.AddAsync(journey);
@@ -138,6 +139,7 @@ namespace Smart_Station_REST.Controllers
                     PrepMinutes = value.PrepMinutes,
                     JourneyMinutes = value.JourneyMinutes,
                     AlarmActive = value.AlarmActive,
+                    AlarmTime = value.AlarmTime
                 });
 
                 return Ok(updatedJourney);
