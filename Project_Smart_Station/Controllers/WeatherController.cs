@@ -30,6 +30,7 @@ namespace Smart_Station_REST.Controllers
             string weatherQuery = $"latitude={specificCoords.Latitude}&longitude={specificCoords.Longitude}&hourly=weather_code&timezone={specificCoords.Timezone}&past_days=3";
 
             WeatherAPIResponse weatherResult = await _weatherService.Get(weatherQuery);
+            weatherResult.CityName = city;
 
             return Ok(weatherResult);
         }

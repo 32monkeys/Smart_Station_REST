@@ -12,6 +12,8 @@ namespace Smart_Station_REST.Models
         [JsonPropertyName("longitude")]
         public double Longitude { get; set; }
 
+        public string? CityName { get; set; }
+
         [JsonPropertyName("generationtime_ms")]
         public double GenerationTimeMs { get; set; }
 
